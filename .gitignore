@@ -1,0 +1,19 @@
+# Whitelist: only source code, docs, plots and images are published.
+# Solver decks/results (~22 GB), signal data, CAD exports and HyperMesh files stay local.
+*
+!*/
+!.gitignore
+!*.py
+!*.bat
+!*.md
+!*.png
+
+# generated per-run launchers, superseded and scratch runs, HyperMesh WIP
+analysis/doe/runs/
+analysis/doe/_superseded_2to4mm/
+analysis/bc_check/runs/
+analysis/batch_test/
+analysis/time_domain/frf_fine/runs/
+analysis/time_domain/_to_delete/
+wip/
+__pycache__/
