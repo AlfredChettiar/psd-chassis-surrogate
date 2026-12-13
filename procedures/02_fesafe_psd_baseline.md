@@ -3,7 +3,7 @@
 **Inputs:** the OptiStruct modal FRF run in `analysis/1` and the signal in `signals/out/`.
 **Output:** fatigue life in laps for every tube group. This baseline sets the DOE reference.
 
-I can't open fe-safe from here, so menu names below are generic. Use the equivalent in your version.
+Menu names below are generic, because they differ between fe-safe versions. Use the equivalent in the installed version.
 
 ---
 
@@ -18,7 +18,7 @@ I can't open fe-safe from here, so menu names below are generic. Use the equival
 | Non-structural mass | none (13.2 kg model, no CONM2) | Add CONM2 + RBE3 per `cad/out/lumped_masses.csv`: engine, rider, pillion, top box, tank, battery | Under base acceleration, frame stress comes from the inertia it carries. Without the ~235 kg of payload the loaded worst case isn't represented. |
 | Stress output | `STRESS(OP2)=YES` | Same, but make sure the form is real/imaginary, and keep shell top and bottom fibres | fe-safe needs the complex FRF stress per subcase per frequency. |
 
-Re-run and check the first modes again: with the masses added they will drop well below 24 Hz. Sending me the `.out` mode table is enough for me to check it.
+Re-run and check the first modes again in the `.out` mode table: with the masses added they drop well below 24 Hz.
 
 ## 1. Load cases: what the four subcases mean
 
@@ -39,7 +39,7 @@ Each subcase is a transfer function: stress per 1 g at the spindle. The signal i
 
 ## 3. Element groups (by element ID, see 6.1)
 
-The element-ID ranges in the Word file match the property IDs, with one exception: `lh_cradle_tube` must end at **35118**, because elements 35119–35188 are PID 5 (`cradle_lh_support_tube`). The corrected table is in 6.1. DOE variables: P1 = PID 2+4 (coupled), P2 = PID 3+5 (coupled), P3 = 6, P4 = 7, P5 = 8, P6 = 9, P7 = 11. Fixed: 1 (headstock, 5 mm), 10, 14 (weld). That's 7 design variables, the same count as the paper.
+The element-ID ranges match the property IDs, with one exception: `lh_cradle_tube` must end at **35118**, because elements 35119–35188 are PID 5 (`cradle_lh_support_tube`). The corrected table is in 6.1. DOE variables: P1 = PID 2+4 (coupled), P2 = PID 3+5 (coupled), P3 = 6, P4 = 7, P5 = 8, P6 = 9, P7 = 11. Fixed: 1 (headstock, 5 mm), 10, 14 (weld). That's 7 design variables, the same count as the paper.
 
 ## 4. Material: `erw1_alloy`
 
@@ -55,7 +55,7 @@ Create a new material in the database. Use *approximate from UTS* (Seeger / Unif
 | K′ / n′ (cyclic) | 1485 MPa / 0.15 |
 | Endurance (2N = 10⁶) | ≈ 406 MPa stress amplitude |
 
-If your version computes PSD damage with a stress-life curve, it derives one from these constants. Note which option it used: we keep the same option for every DOE run.
+If the installed version computes PSD damage with a stress-life curve, it derives one from these constants. Record which option it used and keep the same option for every DOE run.
 
 ## 5. Loading: the PSD block
 
@@ -70,7 +70,7 @@ G_{\sigma\sigma}(f) = H(f)^{*}\,S_{aa}(f)\,H(f)^{T}
 - H(f) holds the stress per 1 g for each of the 4 subcases.
 - S_aa(f) is the 4 × 4 input matrix: 4 auto-PSDs on the diagonal, cross-PSDs off it.
 
-fe-safe's PSD route opens the model through its PSD-specific dialog: a source FE model with the modal results, plus the file(s) providing modal participation factors (MPF) from the unit-load harmonic run. Check what your dialog accepted:
+fe-safe's PSD route opens the model through its PSD-specific dialog: a source FE model with the modal results, plus the file(s) providing modal participation factors (MPF) from the unit-load harmonic run. Check what the dialog accepts:
 
 - **It took `frame_all_11.op2` as is** (complex stress per frequency per subcase): carry on.
 - **It asks for modal results + MPF:** add to the deck (a) a normal-modes subcase with `STRESS(OP2)` output, which gives the modal stresses, and (b) `SDISPLACEMENT(OP2) = ALL` in the 4 MFREQ subcases, which gives the modal participation per frequency. Re-solve, and give fe-safe the eigen stresses as the source and the SDISP results as the MPF files.
@@ -98,11 +98,11 @@ Use `signals/out/fesafe_psd/`. All files are ASCII, frequency in Hz in column 1,
 | S44 rear_horizontal | `rough_ch4_rear_horizontal_PSD.txt` | f, g²/Hz |
 | S12 … S34 (6 cross terms) | `rough_csd_chIJ_*.txt` | f, real, imag, magnitude, phase (deg) |
 
-Use whichever form your dialog asks for (real/imag or magnitude/phase). The lower triangle is the complex conjugate of the upper triangle (S21 = S12*), so only the 6 upper terms are given.
+Use whichever form the dialog asks for (real/imag or magnitude/phase). The lower triangle is the complex conjugate of the upper triangle (S21 = S12*), so only the 6 upper terms are given.
 
 **Phase convention check.** The files use S_ij = E[X_i* X_j], so a delayed rear channel has negative phase: S13 phase = −360° × f × 0.168 s. That is −60.5° at 1 Hz, −121° at 2 Hz. If fe-safe defines the cross-PSD the other way (X_i X_j*), flip the sign of every imaginary part (or phase) before entering it. A sign error turns the wheelbase delay into a lead, and the pitch/bounce stress split comes out wrong.
 
-**If your version only accepts uncorrelated inputs** (diagonal only), don't use that as the baseline. Front and rear vertical are about 0.98 coherent. Tell me, and I'll compute the full-matrix result in Python from the same op2.
+**If the installed version only accepts uncorrelated inputs** (diagonal only), don't use that as the baseline, because front and rear vertical are about 0.98 coherent. Compute the full-matrix result in Python from the same op2 instead.
 
 **Optional cross-check (the paper's TIME2PSD step).** In fe-safe's signal-processing tools, build the PSD of `ch1_front_vertical.txt` from one rough section (0.25–19.75 s): 512 Hz, Hann window, 2048 points, 50 % overlap. It should overlay `rough_ch1…PSD.txt` (noisier, because it's one section instead of four), with √area ≈ 3.2 g.
 
@@ -162,21 +162,21 @@ Record every setting in a note (or save the fe-safe project). The DOE loop rerun
 ### 6.3 Outputs to request
 
 - Log life (repeats) and damage per repeat, at nodes, for contour plots.
-- RMS stress. It's the first thing I check against the Python calculation.
+- RMS stress, the first quantity to check against the Python calculation.
 - Worst-life list / hotspot export, with element, node, surface, group, life.
 - Minimum life per group (from the analysis log or a group summary).
 
 ### 6.4 Sanity checks before trusting the baseline
 
 1. **RMS stress magnitude:** at the hotspot it should be a sensible fraction of the endurance stress (~406 MPa amplitude). Tens of MPa RMS is plausible here.
-2. **Margin:** for a useful optimization the baseline should sit at a few times the target (the paper had 247 laps vs a 100-lap target). If the minimum life is millions of repeats, the 10 % damping (GE 0.2) and the missing lumped masses are why: fix those before the DOE. If it's far below 25 repeats, also tell me before going further.
+2. **Margin:** for a useful optimization the baseline should sit at a few times the target (the paper had 247 laps vs a 100-lap target). If the minimum life is millions of repeats, the 10 % damping (GE 0.2) and the missing lumped masses are why: fix those before the DOE. If it's far below 25 repeats, find the cause before going further.
 3. **Hotspot location:** expect the swingarm-pivot region, the cradle bends and the tube intersections near the headstock and the rear uprights.
 
-## 7. Run and send back
+## 7. Run and check
 
 1. Run the baseline.
 2. Export the life/damage contour (for the portfolio image) and a **hotspot table**: element, group, life in repeats, damage per repeat.
-3. Send me: minimum life per group (P1–P7), the top 10 hotspots, and the `.out` mode table from the re-run. I'll check them against a Dirlik calculation in Python on the same FRFs (the cross-check in the plan), and then set up the DOE.
+3. Check the minimum life per group (P1–P7), the top 10 hotspots and the `.out` mode table from the re-run against a Dirlik calculation in Python on the same FRFs, then set up the DOE.
 
 ## Notes for the DOE loop later
 

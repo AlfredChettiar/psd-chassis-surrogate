@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import figlib as F
-sys.path.insert(0, "/home/claude/psd/surrogate")
+sys.path.insert(0, str(F.U / "analysis/surrogate"))
 import surrogate as S          # GP surrogate (same settings as the optimisation)
 
 d, X, Y = S.load()
@@ -62,9 +62,9 @@ ax.text(0.52, 0.62, "Thicker supports (P2) pull load\ninto the cradle and shorte
         transform=ax.transAxes, fontsize=9.5, color=F.INK2, va="top")
 
 ax = fig.add_subplot(gs[2])
-doe = pd.read_csv("/home/claude/psd/surrogate/doe_results.csv")
-par = pd.read_csv("/home/claude/psd/surrogate/out/pareto.csv")
-ver = pd.read_csv("/home/claude/psd/surrogate/out/verification_table.csv")
+doe = pd.read_csv(F.U / "analysis/surrogate/doe_results.csv")
+par = pd.read_csv(F.U / "analysis/surrogate/out/pareto.csv")
+ver = pd.read_csv(F.U / "analysis/surrogate/out/verification_table.csv")
 ok = doe.min_life_laps >= 100
 ax.scatter(doe.mass_design_tubes_kg[~ok], doe.min_life_laps[~ok], s=24, facecolor="white", edgecolor=F.REF,
            label="DOE design below 100 laps")

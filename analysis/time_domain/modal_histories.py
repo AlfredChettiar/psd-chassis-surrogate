@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 MODES = range(1, 14)            # all 13 modes, as in the PSD run
 BAND = (0.5, 100.0)            # Hz, same band as the PSD
 FS = 512.0
-WIN_HERE = "C:/Users/alfre/Projects/SAE_Paper/psd-chassis-surrogate/analysis/time_domain"   # fe-safe wants forward slashes
+WIN_HERE = HERE.as_posix()     # fe-safe wants forward slashes
 
 
 def read_punch(path: Path):

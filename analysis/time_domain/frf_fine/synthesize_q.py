@@ -14,7 +14,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent.parent
-WIN = "C:/Users/alfre/Projects/SAE_Paper/psd-chassis-surrogate/analysis/time_domain"
+WIN = HERE.parent.as_posix()   # analysis/time_domain, forward slashes for fe-safe
 FS, BAND = 512.0, (0.5, 100.0)
 
 
