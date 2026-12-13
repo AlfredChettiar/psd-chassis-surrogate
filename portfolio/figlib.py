@@ -8,8 +8,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import PolyCollection
 
-U = Path("/mnt/user-data/uploads/SAE_Paper/psd-chassis-surrogate")
-OUT = Path("/home/claude/pf/out"); OUT.mkdir(exist_ok=True)
+U = Path(__file__).resolve().parents[1]       # repository root
+OUT = Path(__file__).resolve().parent          # figures are written next to these scripts
 
 # site palette (styles.css) + validated categorical slots (dataviz reference palette)
 INK, INK2, INK3, RULE, DATA, REF = "#1a1f24", "#4b5560", "#5f6873", "#d3d8dd", "#0b6e85", "#8a939c"

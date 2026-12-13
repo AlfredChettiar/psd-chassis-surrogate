@@ -109,6 +109,10 @@ A separate Python strain-life calculation on the optimum's hot-spot strain histo
 
 ## What is in this repository
 
-Source code, procedures, plots and images. The solver decks and results (about 22 GB of OptiStruct and fe-safe files), the generated signal and DOE data files, CAD exports and HyperMesh models are not included, so the scripts document the workflow but will not run without regenerating that data. `cad/frame_generator.py` and `signals/pave_signal.py` regenerate their own outputs; the analysis steps need OptiStruct and fe-safe. Some figure scripts in `portfolio/` still point to the paths they were built in.
+Source code, procedures, plots and images. The solver decks and results (about 22 GB of OptiStruct and fe-safe files), the generated signal and DOE data files, CAD exports and HyperMesh models are not included, so the scripts document the workflow but will not run without regenerating that data. `cad/frame_generator.py` and `signals/pave_signal.py` regenerate their own outputs; the analysis steps need OptiStruct and fe-safe. The figure scripts in `portfolio/` read the regenerated data from paths inside this repository.
 
 Tools: Python (NumPy, SciPy, pandas, scikit-learn, Matplotlib), Altair HyperMesh and OptiStruct, Dassault fe-safe.
+
+## License
+
+Code and documentation: [MIT](LICENSE).

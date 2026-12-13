@@ -4,10 +4,10 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import figlib as F
 
-S = "/home/claude/psd/surrogate/out/"
-met = pd.read_csv(S + "loo_metrics.csv")
-pred = pd.read_csv(S + "loo_predictions.csv")
-ver = pd.read_csv(S + "verification_table.csv")
+S = F.U / "analysis/surrogate/out"
+met = pd.read_csv(S / "loo_metrics.csv")
+pred = pd.read_csv(S / "loo_predictions.csv")
+ver = pd.read_csv(S / "verification_table.csv")
 MODELS = [("MLS", "Moving least squares"), ("RSM", "Quadratic response surf."), ("RBF", "Radial basis functions"),
           ("GP", "Gaussian process")]
 TGT = [("rh_cradle", "RH cradle"), ("lh_cradle", "LH cradle"), ("cross_4", "Cross 4"), ("min_life", "Frame min.")]
